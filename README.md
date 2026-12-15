@@ -1,5 +1,7 @@
 # GeoDB Curator Skill — Simple Setup & Playbook
 
+> **See a real example first:** [`examples/sports_7_repair_patterns.md`](examples/sports_7_repair_patterns.md) — 7 concrete Before & After defect tables with live Geo links.
+
 A lightweight, repeatable process any curator can load into **Claude Code, Codex, Cursor, or Hermes** to mirror a Geo Browser space locally, catch data & wiring defects automatically, and submit clean Change Requests via Geo Relay.
 
 ---

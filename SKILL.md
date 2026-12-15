@@ -13,7 +13,9 @@ metadata:
     related_skills: [app-beta-qa, notion-operations]
 ---
 
-# GeoDB & Relay Domain Curation Playbook (`geo-relay-curation` v2.0)
+# GeoDB & Relay Domain Curation Playbook (`geo-relay-curation` v2.1)
+
+> **Concrete Example Output:** See [`examples/sports_7_repair_patterns.md`](examples/sports_7_repair_patterns.md) for a real Before & After 7-pattern audit report with live Geo links.
 
 Repeatable end-to-end workflow to mirror **any** GeoDB vertical (`Music`, `Books`, `Film`, `Cities`, `Science`, `Companies`, `Sports`, etc.) 1-to-1 into local SQLite, audit all **7 Geo-wide defect patterns**, compile zero-mint `geo-graph-edit/v1` repair bundles (1 per space), publish the vertical's Notion Running Changelog + Before & After Demo Brief, and propose branches via `geo-relay`.
 
