@@ -86,9 +86,5 @@ python3 scripts/push_staged_bundle.py ./staged_edits/01_music.json --propose
 ## Copy-Paste Starter Prompt for Any Agent
 
 ```text
-Read SKILL.md (or load the `geo-relay-curation` skill) and run the curation workflow on the `Music` space:
-1. Map how `/app/music` queries its 12 subspaces and any related `Datasets` spaces.
-2. Mirror the `Music` space tree 1-to-1 into SQLite (`./mirrors/music_mirror.db`) with `scripts/mirror_geodb_domain.py`.
-3. Run `scripts/audit_geodb_mirror.py` across all 7 defect patterns and give me a prioritized repair plan separating graph fixes from frontend query issues.
-4. Once I approve, stage 1 zero-mint `geo-graph-edit/v1` bundle per space and log the terse Running Changelog + 7-Pattern Before & After Demo Brief.
+Clone https://github.com/RK255/geo-relay-curation.git, read SKILL.md, and scan the Music space.
 ```

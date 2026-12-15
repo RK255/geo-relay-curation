@@ -16,6 +16,7 @@ metadata:
 # GeoDB & Relay Domain Curation Playbook (`geo-relay-curation` v2.1)
 
 > **Concrete Example Output:** See [`examples/sports_7_repair_patterns.md`](examples/sports_7_repair_patterns.md) for a real Before & After 7-pattern audit report with live Geo links.
+> **Default Output Contract (No Extra Prompting Needed):** Whenever a user simply says *"scan `<Space>`"* (e.g., *"scan the Music space"*), automatically run Steps 1–3 (`extract_app_blueprint.py` -> `mirror_geodb_domain.py` -> `audit_geodb_mirror.py`) and return: (1) Mirror completeness reconciliation counts, (2) a DB-verified **7-Pattern Before & After** report in `./reports/<slug>_7_repair_patterns.md` matching [`examples/sports_7_repair_patterns.md`](examples/sports_7_repair_patterns.md) with live Geo links, and (3) a prioritized repair plan separating graph fixes from frontend query issues — without waiting for the user to spell out those deliverables.
 
 Repeatable end-to-end workflow to mirror **any** GeoDB vertical (`Music`, `Books`, `Film`, `Cities`, `Science`, `Companies`, `Sports`, etc.) 1-to-1 into local SQLite, audit all **7 Geo-wide defect patterns**, compile zero-mint `geo-graph-edit/v1` repair bundles (1 per space), publish the vertical's Notion Running Changelog + Before & After Demo Brief, and propose branches via `geo-relay`.
 
