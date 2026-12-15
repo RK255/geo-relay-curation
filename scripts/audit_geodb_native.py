@@ -122,15 +122,22 @@ def relay_mcp(token: str, tool_name: str, arguments: dict):
         return False, {"error": str(exc)}
 
 
-def fetch_lean_rows(token: str, sid: str, tname: str, rep_cnt: int, page_limit: int = 200) -> tuple:
+def fetch_lean_rows(token: str, sid: str, tname: str, rep_cnt: int, space_props: set, page_limit: int = 200) -> tuple:
     bt = tname.replace("`", "")
-    if rep_cnt > 5000:
-        q = f"MATCH (n:`{bt}`) WHERE n.`Wikipedia views (12m)` IS NOT NULL RETURN n, n.Name AS nm, n.Description AS d, n.`Wikipedia views (12m)` AS v, n.Country AS c, n.Image AS img ORDER BY v DESC LIMIT {page_limit}"
+    proj = ["n"]
+    if "Name" in space_props: proj.append("n.Name AS nm")
+    if "Description" in space_props: proj.append("n.Description AS d")
+    if "Wikipedia views (12m)" in space_props: proj.append("n.`Wikipedia views (12m)` AS v")
+    if "Country" in space_props: proj.append("n.Country AS c")
+    if "Image" in space_props: proj.append("n.Image AS img")
+    ret = ", ".join(proj)
+    if rep_cnt > 5000 and "Wikipedia views (12m)" in space_props:
+        q = f"MATCH (n:`{bt}`) WHERE n.`Wikipedia views (12m)` IS NOT NULL RETURN {ret} ORDER BY v DESC LIMIT {page_limit}"
     else:
-        q = f"MATCH (n:`{bt}`) RETURN n, n.Name AS nm, n.Description AS d, n.`Wikipedia views (12m)` AS v, n.Country AS c, n.Image AS img LIMIT {page_limit}"
+        q = f"MATCH (n:`{bt}`) RETURN {ret} LIMIT {page_limit}"
     ok, data = relay_mcp(token, "query_gql", {"spaceId": sid, "query": q, "limit": page_limit})
     if not ok and rep_cnt > 5000:
-        q2 = f"MATCH (n:`{bt}`) RETURN n, n.Name AS nm, n.Description AS d, n.`Wikipedia views (12m)` AS v, n.Country AS c, n.Image AS img LIMIT {page_limit}"
+        q2 = f"MATCH (n:`{bt}`) RETURN {ret} LIMIT {page_limit}"
         ok, data = relay_mcp(token, "query_gql", {"spaceId": sid, "query": q2, "limit": page_limit})
     if not ok:
         return False, data
@@ -142,6 +149,7 @@ def audit_one_space(token: str, sid: str, sname: str, tier: str, page_limit: int
     if not ok_s:
         return {"sid": sid, "name": sname, "tier": tier, "error": sch, "rows": []}
 
+    space_props = {p.get("name") for p in (sch.get("properties") or []) if p.get("name")}
     types = [t for t in (sch.get("types") or []) if (t.get("name") or "") not in SKIP_TYPES]
     types_sorted = sorted(types, key=lambda x: int(x.get("entityCount") or 0), reverse=True)
     scan_types = [(t["name"], int(t.get("entityCount") or 0)) for t in types_sorted if int(t.get("entityCount") or 0) > 0][:6]
@@ -149,7 +157,7 @@ def audit_one_space(token: str, sid: str, sname: str, tier: str, page_limit: int
     rows_by_eid = {}
     errors = 0
     for tname, rep_cnt in scan_types:
-        ok, rows = fetch_lean_rows(token, sid, tname, rep_cnt, page_limit=page_limit)
+        ok, rows = fetch_lean_rows(token, sid, tname, rep_cnt, space_props, page_limit=page_limit)
         if not ok:
             errors += 1
             continue
