@@ -53,10 +53,11 @@ Follow `https://browser.geobrowser.io/join.txt` once so `~/.config/geo/agent-tok
 # 0. Extract the `/app/<slug>` UI blueprint & vocabulary (no auth token required)
 python3 scripts/extract_app_blueprint.py music
 
-# 1. Mirror the full space tree 1-to-1 to a local SQLite file (auto-discovers all child subspaces; works with or without a Relay token)
-python3 scripts/mirror_geodb_domain.py --space "Music" --out ./mirrors/music_mirror.db
+# 1. Run the native Geo Relay (`query_gql`) 7-pattern audit (PRIMARY — 0 MB local DB, ~5-10s!)
+python3 scripts/audit_geodb_native.py --space "Music"
 
-# 2. Run mirror completeness reconciliation + the automated 7-pattern audit
+# 2. (Optional fallback — only if a huge space hits [413_scratch] or you need offline/tokenless deep joins)
+python3 scripts/mirror_geodb_domain.py --space "Music" --out ./mirrors/music_mirror.db
 python3 scripts/audit_geodb_mirror.py ./mirrors/music_mirror.db
 
 # 3. Verify staged bundle QA locally (0 newly minted IDs, valid Geo-hosted images, 0 raw QIDs)

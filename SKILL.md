@@ -16,7 +16,7 @@ metadata:
 # GeoDB & Relay Domain Curation Playbook (`geo-relay-curation` v2.1)
 
 > **Concrete Example Output:** See [`examples/sports_7_repair_patterns.md`](examples/sports_7_repair_patterns.md) for a real Before & After 7-pattern audit report with live Geo links.
-> **Default Output Contract (No Extra Prompting Needed):** Whenever a user simply says *"scan `<Space>`"* (e.g., *"scan the Music space"*), automatically run Steps 1–3 (`extract_app_blueprint.py` -> `mirror_geodb_domain.py` -> `audit_geodb_mirror.py`) and return: (1) Mirror completeness reconciliation counts, (2) a DB-verified **7-Pattern Before & After** report in `./reports/<slug>_7_repair_patterns.md` matching [`examples/sports_7_repair_patterns.md`](examples/sports_7_repair_patterns.md) with live Geo links, and (3) a prioritized repair plan separating graph fixes from frontend query issues — without waiting for the user to spell out those deliverables.
+> **Default Output Contract (No Extra Prompting Needed):** Whenever a user simply says *"scan `<Space>`"* (e.g., *"scan the Music space"*), automatically run: (1) `extract_app_blueprint.py <slug>`, (2) **native zero-DB scan** `audit_geodb_native.py --space "<Space>"` (falling back to `mirror_geodb_domain.py` + `audit_geodb_mirror.py` ONLY if a massive space flags `[413_scratch]` or if no Relay token is configured), and return: (a) Space census & scan coverage, (b) a **7-Pattern Before & After** report in `./reports/<slug>_7_repair_patterns.md` matching [`examples/sports_7_repair_patterns.md`](examples/sports_7_repair_patterns.md) with live Geo links, and (c) a prioritized repair plan separating graph fixes from frontend query issues — without waiting for the user to spell out those deliverables.
 
 Repeatable end-to-end workflow to mirror **any** GeoDB vertical (`Music`, `Books`, `Film`, `Cities`, `Science`, `Companies`, `Sports`, etc.) 1-to-1 into local SQLite, audit all **7 Geo-wide defect patterns**, compile zero-mint `geo-graph-edit/v1` repair bundles (1 per space), publish the vertical's Notion Running Changelog + Before & After Demo Brief, and propose branches via `geo-relay`.
 
@@ -29,12 +29,13 @@ Located inside `<skill_dir>/scripts/` (relative to this `SKILL.md`):
 
 0. **`scripts/extract_app_blueprint.py`** — 1-command UI blueprint & vocabulary extractor (no auth token needed; fetches `https://browser.geobrowser.io/app/<slug>` -> `/runtime-<hash>.js` directly):
    - `python3 <skill_dir>/scripts/extract_app_blueprint.py <slug>` (e.g. `music`, `sports`, `books`, `cities`)
-1. **`scripts/mirror_geodb_domain.py`** — Universal 1-to-1 GeoDB -> SQLite mirror builder (**works with OR without a Relay token** — uses Relay MCP batching when `~/.config/geo/agent-token` is valid, and automatically falls back to Geo's public unauthenticated `/tables/*?store=fast` endpoints if no token exists or if a token was revoked):
+1. **`scripts/audit_geodb_native.py`** *(PRIMARY — zero local SQLite DB required!)* — Runs all 7 Geo defect checks natively against Geo Relay's ISO GQL (`query_gql`) + `get_space_schema` in ~3–10s with `0 MB` disk. Explicitly prints `[413_scratch=N]` if any massive/polluted space exceeds Relay's scratch cap:
+   - `python3 <skill_dir>/scripts/audit_geodb_native.py --space "<Space Name or 32-hex>"`
+2. **`scripts/mirror_geodb_domain.py` + `scripts/audit_geodb_mirror.py`** *(OPTIONAL FALLBACK — use only when a space flags `[413_scratch]`, for deep cross-space Split ID joins, or when running without a Relay token)*:
    - Browse spaces: `python3 <skill_dir>/scripts/mirror_geodb_domain.py --list "<keyword>"`
    - Mirror full subtree + associated dataset space(s):
      `python3 <skill_dir>/scripts/mirror_geodb_domain.py --space "<Space Name or 32-hex>" [--extra-space "<Dataset Space>"] --out ./mirrors/<slug>_mirror.db`
-2. **`scripts/audit_geodb_mirror.py`** — Deterministic 7-pattern SQL scanner:
-   - `python3 <skill_dir>/scripts/audit_geodb_mirror.py ./mirrors/<slug>_mirror.db`
+   - Reconcile & scan locally: `python3 <skill_dir>/scripts/audit_geodb_mirror.py ./mirrors/<slug>_mirror.db`
 3. **`scripts/push_staged_bundle.py`** — Write-gate preflight, local QA (`0` mints, pinned `f.geobrowser.io` media, no QID/hex leaks), chunked `apply_edit` (`<=500` removals/call), `validate_branch`, and `propose_changes`:
    - Preflight: `python3 <skill_dir>/scripts/push_staged_bundle.py --preflight`
    - Local QA only: `python3 <skill_dir>/scripts/push_staged_bundle.py --qa-only <bundle.json>`
