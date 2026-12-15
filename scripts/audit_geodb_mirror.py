@@ -87,15 +87,12 @@ def main():
     for sname, nm, cnt, detail in dups[:15]:
         print(f"    {sname:28s} | {nm:30s} (x{cnt}) -> {detail}")
 
-    # 4. Broken / Corrupted / Missing Descriptions
-    print("\n## 4. Broken Descriptions (Blank, Period-Truncated, Disambiguation, Wiki Markup)")
-    blank_bios = conn.execute("SELECT COUNT(*) FROM entities WHERE description IS NULL OR TRIM(description)=''").fetchone()[0]
-    total_ents = conn.execute("SELECT COUNT(*) FROM entities").fetchone()[0]
-    print(f"  Blank descriptions: {blank_bios:,} / {total_ents:,}")
+    # 4. Broken / Corrupted Descriptions (exclude blank descriptions — missing bios are enrichment, not broken data)
+    print("\n## 4. Broken Descriptions (Period-Truncated, Disambiguation, Wiki Markup, Synthetic Placeholders)")
 
     trunc_hits, disambig_hits, markup_hits, stub_hits = [], [], [], []
     for sname, eid, nm, desc in conn.execute(
-        "SELECT s.name, e.entity_id, e.name, e.description FROM entities e JOIN spaces s ON s.space_id=e.space_id WHERE e.description IS NOT NULL"
+        "SELECT s.name, e.entity_id, e.name, e.description FROM entities e JOIN spaces s ON s.space_id=e.space_id WHERE e.description IS NOT NULL AND TRIM(e.description) != ''"
     ):
         d = desc.strip()
         if d.endswith(ABBREV_ENDINGS):
@@ -104,7 +101,7 @@ def main():
             disambig_hits.append((sname, nm, d[:75]))
         if "[[" in d or "%5B%5B" in d or "]];" in d:
             markup_hits.append((sname, nm, d[:75]))
-        if re.match(r"^Iconic .+ \(.+\)\.$", d):
+        if d.startswith("Iconic ") and len(d) < 120:
             stub_hits.append((sname, nm, d))
 
     print(f"  Period-abbreviation cutoffs: {len(trunc_hits)} | Disambiguation/given-name: {len(disambig_hits)} | Raw wiki/IPA markup: {len(markup_hits)} | Synthetic placeholders: {len(stub_hits)}")
