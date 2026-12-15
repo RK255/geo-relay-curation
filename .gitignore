@@ -1,0 +1,11 @@
+# Local SQLite mirrors & runtime outputs
+mirrors/
+*.db
+*.db-wal
+*.db-shm
+staged_edits/
+reports/
+__pycache__/
+*.pyc
+.DS_Store
+.env
