@@ -95,11 +95,11 @@ def main():
         print("\n=== CANONICAL SPACE ALIASES ===")
         print(extract_balanced_brace(rt, brace_idx, max_len=8000))
 
-    # 3. Full `/app/<slug>` blueprint `{id:`<slug>`,name:`...`,...}`
+    # 3. Full `/app/<slug>` blueprint `{id:`<slug>`,version:...,label:`...`}`
     found_app = False
-    for m in re.finditer(rf'\{{id:`{re.escape(slug)}`,name:`', rt):
+    for m in re.finditer(rf'\{{id:`{re.escape(slug)}`,(?:version:|label:|name:)', rt):
         blk = extract_balanced_brace(rt, m.start(), max_len=45000)
-        if "tabs:" in blk or "data:" in blk or "vocabulary:" in blk:
+        if any(k in blk for k in ("tabs:", "data:", "vocabulary:", "views:", "scopes:")):
             found_app = True
             print(f"\n=== APP BLUEPRINT (/app/{slug}) ===")
             print(blk)

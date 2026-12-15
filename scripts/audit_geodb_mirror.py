@@ -21,7 +21,7 @@ import sqlite3
 import sys
 
 
-ABBREV_ENDINGS = (" No.", " St.", " Jr.", " Sr.", " Dr.", " Mr.", " Mrs.", " Ms.", " Prof.", " U.S.", " ft.", " vol.", " op.", " ca.", " vs.", " Inc.", " Co.")
+ABBREV_ENDINGS = (" No.", " St.", " Jr.", " Sr.", " Dr.", " Mr.", " Mrs.", " Ms.", " Prof.", " U.S.", " ft.", " vol.", " op.", " ca.", " vs.", " Co.")
 PLACE_TYPE_KEYWORDS = ("venue", "stadium", "arena", "restaurant", "museum", "hotel", "cafe", "bar", "attraction", "airport", "building", "park", "place", "circuit")
 
 
@@ -141,7 +141,7 @@ def main():
         SELECT LOWER(TRIM(e.name)) AS nm, COUNT(DISTINCT e.entity_id) AS uids,
                GROUP_CONCAT(s.name || ':' || substr(e.entity_id,1,8) || '(bl=' || e.backlink_count || ')', ' | ')
         FROM entities e JOIN spaces s ON s.space_id=e.space_id
-        WHERE e.name IS NOT NULL AND TRIM(e.name) != ''
+        WHERE e.name IS NOT NULL AND TRIM(e.name) != '' AND COALESCE(e.primary_types, '') != 'Space'
         GROUP BY LOWER(TRIM(e.name))
         HAVING COUNT(DISTINCT e.entity_id) > 1 AND COUNT(DISTINCT e.space_id) > 1
         ORDER BY MAX(e.backlink_count) DESC, uids DESC
