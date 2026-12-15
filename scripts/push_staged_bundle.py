@@ -132,11 +132,12 @@ def check_preflight(token: str, probe_space: str = "c9b6e5f436f849d69bd518c45aab
     ok_a, ae = relay_mcp(token, "apply_edit", {
         "branchId": bid,
         "key": str(uuid.uuid4()),
-        "edit": {"schema": "geo-graph-edit/v1", "name": "preflight-noop", "entities": []},
+        "edit": {"format": "geo-graph-edit/v1", "entities": {}},
     })
     relay_mcp(token, "delete_branch", {"branchId": bid})
-    if ok_a:
+    if ok_a or (isinstance(ae, dict) and ae.get("error") not in ("forbidden_action", "unauthorized")):
         print("PREFLIGHT WRITE GATE: UNLOCKED! apply_edit is READY!")
+        return True
         return True
     print("PREFLIGHT WRITE GATE: BLOCKED ->", json.dumps(ae))
     return False

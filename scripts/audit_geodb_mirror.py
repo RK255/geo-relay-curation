@@ -21,7 +21,7 @@ import sqlite3
 import sys
 
 
-ABBREV_ENDINGS = ("No.", "St.", "Jr.", "Sr.", "Dr.", "Mr.", "Mrs.", "Ms.", "Prof.", "U.S.", "ft.", "vol.", "op.", "ca.", "vs.", "Inc.", "Co.")
+ABBREV_ENDINGS = (" No.", " St.", " Jr.", " Sr.", " Dr.", " Mr.", " Mrs.", " Ms.", " Prof.", " U.S.", " ft.", " vol.", " op.", " ca.", " vs.", " Inc.", " Co.")
 PLACE_TYPE_KEYWORDS = ("venue", "stadium", "arena", "restaurant", "museum", "hotel", "cafe", "bar", "attraction", "airport", "building", "park", "place", "circuit")
 
 
